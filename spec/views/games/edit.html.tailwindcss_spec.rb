@@ -1,12 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe "games/edit", type: :view do
-  let(:game) {
-    Game.create!(
-      name: "MyString",
-      description: "MyText"
-    )
-  }
+  let(:game) { create(:game) }
 
   before(:each) do
     assign(:game, game)
