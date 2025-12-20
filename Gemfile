@@ -14,6 +14,8 @@ gem "importmap-rails"
 gem "turbo-rails"
 # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
 gem "stimulus-rails"
+# Hot reloading for Turbo and Stimulus [https://github.com/hotwired/spark]
+gem "hotwire-spark"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "tailwindcss-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
@@ -54,11 +56,19 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+  gem "rspec-rails", "~> 8.0.0"
+  gem "shoulda-matchers", "~> 6.0"
+  gem "factory_bot_rails"
+  gem "faker"
+  gem "site_prism", "~> 5.0"
 end
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+  gem "lefthook"
+  gem "guard"
+  gem "guard-rspec", require: false
 end
 
 group :test do

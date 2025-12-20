@@ -1,0 +1,98 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Split tests into 3 parallel jobs
+        # Adjust this number based on your test suite size
+        ci_node_total: [3]
+        ci_node_index: [0, 1, 2]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Setup Chrome and ChromeDriver
+        run: |
+          # Install Chrome
+          wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+          sudo sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list'
+          sudo apt-get update
+          sudo apt-get install -y google-chrome-stable
+
+          # Install matching ChromeDriver
+          CHROME_VERSION=$(google-chrome --version | awk '{print $3}' | cut -d. -f1-3)
+          CHROMEDRIVER_VERSION=$(curl -s "https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_${CHROME_VERSION%%.*}")
+          wget -q "https://storage.googleapis.com/chrome-for-testing-public/${CHROMEDRIVER_VERSION}/linux64/chromedriver-linux64.zip"
+          unzip -q chromedriver-linux64.zip
+          sudo mv chromedriver-linux64/chromedriver /usr/local/bin/
+          sudo chmod +x /usr/local/bin/chromedriver
+
+          # Verify installation
+          google-chrome --version
+          chromedriver --version
+
+      - name: Setup database
+        env:
+          RAILS_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/toybox_test
+        run: |
+          bundle exec rails db:create
+          bundle exec rails db:schema:load
+
+      - name: Run tests
+        env:
+          RAILS_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/toybox_test
+          CI: true
+          CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
+          CI_NODE_INDEX: ${{ matrix.ci_node_index }}
+        run: |
+          # Get all spec files
+          SPEC_FILES=$(find spec -name '*_spec.rb' | sort)
+
+          # Split files across nodes using modulo
+          SPEC_ARRAY=($SPEC_FILES)
+          TOTAL_FILES=${#SPEC_ARRAY[@]}
+          NODE_SPECS=()
+
+          for ((i=0; i<$TOTAL_FILES; i++)); do
+            if [ $((i % $CI_NODE_TOTAL)) -eq $CI_NODE_INDEX ]; then
+              NODE_SPECS+=("${SPEC_ARRAY[$i]}")
+            fi
+          done
+
+          # Run specs for this node
+          if [ ${#NODE_SPECS[@]} -gt 0 ]; then
+            echo "Running ${#NODE_SPECS[@]} specs on node $CI_NODE_INDEX of $CI_NODE_TOTAL"
+            bundle exec rspec "${NODE_SPECS[@]}"
+          else
+            echo "No specs to run on node $CI_NODE_INDEX"
+          fi
