@@ -4,12 +4,12 @@ RSpec.describe "games/index", type: :view do
   before(:each) do
     assign(:games, [
       Game.create!(
-        name: "Name",
-        description: "MyText"
+        name: "Name1",
+        description: "MyText1"
       ),
       Game.create!(
-        name: "Name",
-        description: "MyText"
+        name: "Name2",
+        description: "MyText2"
       )
     ])
   end
