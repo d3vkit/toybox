@@ -166,12 +166,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Copy local gems
-        run: |
-          sudo mkdir -p /workspaces/gems
-          sudo cp -r vendor/gems/api-client /workspaces/gems/
-          sudo chmod -R a+r /workspaces/gems
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -190,12 +184,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Copy local gems
-        run: |
-          sudo mkdir -p /workspaces/gems
-          sudo cp -r vendor/gems/api-client /workspaces/gems/
-          sudo chmod -R a+r /workspaces/gems
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -211,12 +199,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
-
-      - name: Copy local gems
-        run: |
-          sudo mkdir -p /workspaces/gems
-          sudo cp -r vendor/gems/api-client /workspaces/gems/
-          sudo chmod -R a+r /workspaces/gems
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -262,12 +244,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Copy local gems
-        run: |
-          sudo mkdir -p /workspaces/gems
-          sudo cp -r vendor/gems/api-client /workspaces/gems/
-          sudo chmod -R a+r /workspaces/gems
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -312,12 +288,6 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@v5
-
-      - name: Copy local gems
-        run: |
-          sudo mkdir -p /workspaces/gems
-          sudo cp -r vendor/gems/api-client /workspaces/gems/
-          sudo chmod -R a+r /workspaces/gems
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
