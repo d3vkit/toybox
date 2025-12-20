@@ -68,7 +68,7 @@ group :development do
   gem "web-console"
   gem "lefthook"
   gem "guard"
-  gem "guard-rspec"
+  gem 'guard-rspec', require: false
 end
 
 group :test do
