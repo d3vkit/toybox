@@ -40,3 +40,17 @@
 #
 #     - script: "hello.go"
 #       runner: go run
+
+repos:
+  - base: main
+
+pre-commit:
+  commands:
+    rubocop:
+      glob: "**/*.{rb,rake}"
+      exclude: |
+        (?:^|/)vendor/
+        (?:^|/)node_modules/
+        (?:^|/)\.git/
+      run: bundle exec rubocop -A {staged_files}
+      stage_fixed: true
