@@ -3,9 +3,10 @@
 Rails.application.routes.draw do
   resources :users
 
-  resources :boards do
-    resources :games
-    resources :cards
+  resources :games do
+    resources :boards do
+      resources :cards, except: [ :new, :edit ], defaults: { format: :json }
+    end
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

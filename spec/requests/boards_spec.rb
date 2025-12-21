@@ -12,7 +12,9 @@ require 'rails_helper'
 # of tools you can use to make these specs even more expressive, but we're
 # sticking to rails and rspec-rails APIs to keep things simple and stable.
 
-RSpec.describe "/boards", type: :request do
+RSpec.describe "/games/:game_id/boards", type: :request do
+  let(:game) { Game.create!(name: "Test Game #{rand(1000)}", description: "Test description", published: false) }
+
   # This should return the minimal set of attributes required to create a valid
   # Board. As you add validations to Board, be sure to
   # adjust the attributes here as well.
@@ -26,31 +28,31 @@ RSpec.describe "/boards", type: :request do
 
   describe "GET /index" do
     it "renders a successful response" do
-      Board.create! valid_attributes
-      get boards_url
+      Board.create! valid_attributes.merge(game: game)
+      get game_boards_url(game)
       expect(response).to be_successful
     end
   end
 
   describe "GET /show" do
     it "renders a successful response" do
-      board = Board.create! valid_attributes
-      get board_url(board)
+      board = Board.create! valid_attributes.merge(game: game)
+      get game_board_url(game, board)
       expect(response).to be_successful
     end
   end
 
   describe "GET /new" do
     it "renders a successful response" do
-      get new_board_url
+      get new_game_board_url(game)
       expect(response).to be_successful
     end
   end
 
   describe "GET /edit" do
     it "renders a successful response" do
-      board = Board.create! valid_attributes
-      get edit_board_url(board)
+      board = Board.create! valid_attributes.merge(game: game)
+      get edit_game_board_url(game, board)
       expect(response).to be_successful
     end
   end
@@ -59,25 +61,25 @@ RSpec.describe "/boards", type: :request do
     context "with valid parameters" do
       it "creates a new Board" do
         expect {
-          post boards_url, params: { board: valid_attributes }
+          post game_boards_url(game), params: { board: valid_attributes }
         }.to change(Board, :count).by(1)
       end
 
       it "redirects to the created board" do
-        post boards_url, params: { board: valid_attributes }
-        expect(response).to redirect_to(board_url(Board.last))
+        post game_boards_url(game), params: { board: valid_attributes }
+        expect(response).to redirect_to(game_board_url(game, Board.last))
       end
     end
 
     context "with invalid parameters" do
       it "does not create a new Board" do
         expect {
-          post boards_url, params: { board: invalid_attributes }
+          post game_boards_url(game), params: { board: invalid_attributes }
         }.to change(Board, :count).by(0)
       end
 
       it "renders a response with 422 status (i.e. to display the 'new' template)" do
-        post boards_url, params: { board: invalid_attributes }
+        post game_boards_url(game), params: { board: invalid_attributes }
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
@@ -90,24 +92,24 @@ RSpec.describe "/boards", type: :request do
       }
 
       it "updates the requested board" do
-        board = Board.create! valid_attributes
-        patch board_url(board), params: { board: new_attributes }
+        board = Board.create! valid_attributes.merge(game: game)
+        patch game_board_url(game, board), params: { board: new_attributes }
         board.reload
         expect(board.name).to eq(new_attributes[:name])
       end
 
       it "redirects to the board" do
-        board = Board.create! valid_attributes
-        patch board_url(board), params: { board: new_attributes }
+        board = Board.create! valid_attributes.merge(game: game)
+        patch game_board_url(game, board), params: { board: new_attributes }
         board.reload
-        expect(response).to redirect_to(board_url(board))
+        expect(response).to redirect_to(game_board_url(game, board))
       end
     end
 
     context "with invalid parameters" do
       it "renders a response with 422 status (i.e. to display the 'edit' template)" do
-        board = Board.create! valid_attributes
-        patch board_url(board), params: { board: invalid_attributes }
+        board = Board.create! valid_attributes.merge(game: game)
+        patch game_board_url(game, board), params: { board: invalid_attributes }
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
@@ -115,16 +117,16 @@ RSpec.describe "/boards", type: :request do
 
   describe "DELETE /destroy" do
     it "destroys the requested board" do
-      board = Board.create! valid_attributes
+      board = Board.create! valid_attributes.merge(game: game)
       expect {
-        delete board_url(board)
+        delete game_board_url(game, board)
       }.to change(Board, :count).by(-1)
     end
 
     it "redirects to the boards list" do
-      board = Board.create! valid_attributes
-      delete board_url(board)
-      expect(response).to redirect_to(boards_url)
+      board = Board.create! valid_attributes.merge(game: game)
+      delete game_board_url(game, board)
+      expect(response).to redirect_to(game_boards_url(game))
     end
   end
 end
