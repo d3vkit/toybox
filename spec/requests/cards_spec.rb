@@ -12,8 +12,9 @@ require 'rails_helper'
 # of tools you can use to make these specs even more expressive, but we're
 # sticking to rails and rspec-rails APIs to keep things simple and stable.
 
-RSpec.describe "/boards/:board_id/cards", type: :request do
-  let(:board) { Board.create!(name: "Test Board") }
+RSpec.describe "/games/:game_id/boards/:board_id/cards", type: :request do
+  let(:game) { Game.create!(name: "Test Game #{rand(1000)}", description: "Test description", published: false) }
+  let(:board) { Board.create!(name: "Test Board", game: game) }
 
   # This should return the minimal set of attributes required to create a valid
   # Card. As you add validations to Card, be sure to
@@ -29,7 +30,7 @@ RSpec.describe "/boards/:board_id/cards", type: :request do
   describe "GET /index" do
     it "renders a successful response" do
       Card.create! valid_attributes.merge(board: board)
-      get board_cards_url(board)
+      get game_board_cards_url(game, board)
       expect(response).to be_successful
     end
   end
@@ -37,14 +38,14 @@ RSpec.describe "/boards/:board_id/cards", type: :request do
   describe "GET /show" do
     it "renders a successful response" do
       card = Card.create! valid_attributes.merge(board: board)
-      get board_card_url(board, card)
+      get game_board_card_url(game, board, card)
       expect(response).to be_successful
     end
   end
 
   describe "GET /new" do
     it "renders a successful response" do
-      get new_board_card_url(board)
+      get new_game_board_card_url(game, board)
       expect(response).to be_successful
     end
   end
@@ -52,7 +53,7 @@ RSpec.describe "/boards/:board_id/cards", type: :request do
   describe "GET /edit" do
     it "renders a successful response" do
       card = Card.create! valid_attributes.merge(board: board)
-      get edit_board_card_url(board, card)
+      get edit_game_board_card_url(game, board, card)
       expect(response).to be_successful
     end
   end
@@ -61,25 +62,25 @@ RSpec.describe "/boards/:board_id/cards", type: :request do
     context "with valid parameters" do
       it "creates a new Card" do
         expect {
-          post board_cards_url(board), params: { card: valid_attributes }
+          post game_board_cards_url(game, board), params: { card: valid_attributes }
         }.to change(Card, :count).by(1)
       end
 
       it "redirects to the created card" do
-        post board_cards_url(board), params: { card: valid_attributes }
-        expect(response).to redirect_to(board_card_url(board, Card.last))
+        post game_board_cards_url(game, board), params: { card: valid_attributes }
+        expect(response).to redirect_to(game_board_card_url(game, board, Card.last))
       end
     end
 
     context "with invalid parameters" do
       it "does not create a new Card" do
         expect {
-          post board_cards_url(board), params: { card: invalid_attributes }
+          post game_board_cards_url(game, board), params: { card: invalid_attributes }
         }.to change(Card, :count).by(0)
       end
 
       it "renders a response with 422 status (i.e. to display the 'new' template)" do
-        post board_cards_url(board), params: { card: invalid_attributes }
+        post game_board_cards_url(game, board), params: { card: invalid_attributes }
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
@@ -93,7 +94,7 @@ RSpec.describe "/boards/:board_id/cards", type: :request do
 
       it "updates the requested card" do
         card = Card.create! valid_attributes.merge(board: board)
-        patch board_card_url(board, card), params: { card: new_attributes }
+        patch game_board_card_url(game, board, card), params: { card: new_attributes }
         card.reload
         expect(card.content).to eq(new_attributes[:content])
         expect(card.visible).to eq(new_attributes[:visible])
@@ -102,16 +103,16 @@ RSpec.describe "/boards/:board_id/cards", type: :request do
 
       it "redirects to the card" do
         card = Card.create! valid_attributes.merge(board: board)
-        patch board_card_url(board, card), params: { card: new_attributes }
+        patch game_board_card_url(game, board, card), params: { card: new_attributes }
         card.reload
-        expect(response).to redirect_to(board_card_url(board, card))
+        expect(response).to redirect_to(game_board_card_url(game, board, card))
       end
     end
 
     context "with invalid parameters" do
       it "renders a response with 422 status (i.e. to display the 'edit' template)" do
         card = Card.create! valid_attributes.merge(board: board)
-        patch board_card_url(board, card), params: { card: invalid_attributes }
+        patch game_board_card_url(game, board, card), params: { card: invalid_attributes }
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
@@ -121,14 +122,14 @@ RSpec.describe "/boards/:board_id/cards", type: :request do
     it "destroys the requested card" do
       card = Card.create! valid_attributes.merge(board: board)
       expect {
-        delete board_card_url(board, card)
+        delete game_board_card_url(game, board, card)
       }.to change(Card, :count).by(-1)
     end
 
     it "redirects to the cards list" do
       card = Card.create! valid_attributes.merge(board: board)
-      delete board_card_url(board, card)
-      expect(response).to redirect_to(board_cards_url(board))
+      delete game_board_card_url(game, board, card)
+      expect(response).to redirect_to(game_board_cards_url(game, board))
     end
   end
 end

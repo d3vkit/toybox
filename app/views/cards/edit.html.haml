@@ -7,6 +7,6 @@
 %br
 
 %div
-  = link_to "Show this card", [@board, @card]
+  = link_to "Show this card", [@game, @board, @card]
   |
-  = link_to "Back to cards", board_cards_path(@board)
+  = link_to "Back to cards", game_board_cards_path(@game, @board)

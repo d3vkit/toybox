@@ -3,36 +3,36 @@ require "rails_helper"
 RSpec.describe BoardsController, type: :routing do
   describe "routing" do
     it "routes to #index" do
-      expect(get: "/boards").to route_to("boards#index")
+      expect(get: "/games/1/boards").to route_to("boards#index", game_id: "1")
     end
 
     it "routes to #new" do
-      expect(get: "/boards/new").to route_to("boards#new")
+      expect(get: "/games/1/boards/new").to route_to("boards#new", game_id: "1")
     end
 
     it "routes to #show" do
-      expect(get: "/boards/1").to route_to("boards#show", id: "1")
+      expect(get: "/games/1/boards/1").to route_to("boards#show", game_id: "1", id: "1")
     end
 
     it "routes to #edit" do
-      expect(get: "/boards/1/edit").to route_to("boards#edit", id: "1")
+      expect(get: "/games/1/boards/1/edit").to route_to("boards#edit", game_id: "1", id: "1")
     end
 
 
     it "routes to #create" do
-      expect(post: "/boards").to route_to("boards#create")
+      expect(post: "/games/1/boards").to route_to("boards#create", game_id: "1")
     end
 
     it "routes to #update via PUT" do
-      expect(put: "/boards/1").to route_to("boards#update", id: "1")
+      expect(put: "/games/1/boards/1").to route_to("boards#update", game_id: "1", id: "1")
     end
 
     it "routes to #update via PATCH" do
-      expect(patch: "/boards/1").to route_to("boards#update", id: "1")
+      expect(patch: "/games/1/boards/1").to route_to("boards#update", game_id: "1", id: "1")
     end
 
     it "routes to #destroy" do
-      expect(delete: "/boards/1").to route_to("boards#destroy", id: "1")
+      expect(delete: "/games/1/boards/1").to route_to("boards#destroy", game_id: "1", id: "1")
     end
   end
 end

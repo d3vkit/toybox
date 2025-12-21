@@ -1,34 +1,33 @@
 class GamesController < ApplicationController
-  before_action :set_board
   before_action :set_game, only: %i[ show edit update destroy ]
 
-  # GET /boards/:board_id/games or /boards/:board_id/games.json
+  # GET /games or /games.json
   def index
     @games = Game.all
   end
 
 
-  # GET /boards/:board_id/games/1 or /boards/:board_id/games/1.json
+  # GET /games/1 or /games/1.json
   def show
   end
 
-  # GET /boards/:board_id/games/new
+  # GET /games/new
   def new
     @game = Game.new
   end
 
-  # GET /boards/:board_id/games/1/edit
+  # GET /games/1/edit
   def edit
   end
 
-  # POST /boards/:board_id/games or /boards/:board_id/games.json
+  # POST /games or /games.json
   def create
     @game = Game.new(game_params)
 
     respond_to do |format|
       if @game.save
-        format.html { redirect_to [ @board, @game ], notice: "Game was successfully created." }
-        format.json { render :show, status: :created, location: [ @board, @game ] }
+        format.html { redirect_to @game, notice: "Game was successfully created." }
+        format.json { render :show, status: :created, location: @game }
       else
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @game.errors, status: :unprocessable_entity }
@@ -36,12 +35,12 @@ class GamesController < ApplicationController
     end
   end
 
-  # PATCH/PUT /boards/:board_id/games/1 or /boards/:board_id/games/1.json
+  # PATCH/PUT /games/1 or /games/1.json
   def update
     respond_to do |format|
       if @game.update(game_params)
-        format.html { redirect_to [ @board, @game ], notice: "Game was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: [ @board, @game ] }
+        format.html { redirect_to @game, notice: "Game was successfully updated.", status: :see_other }
+        format.json { render :show, status: :ok, location: @game }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.json { render json: @game.errors, status: :unprocessable_entity }
@@ -49,22 +48,18 @@ class GamesController < ApplicationController
     end
   end
 
-  # DELETE /boards/:board_id/games/1 or /boards/:board_id/games/1.json
+  # DELETE /games/1 or /games/1.json
   def destroy
     @game.destroy!
 
     respond_to do |format|
-      format.html { redirect_to board_games_path(@board), notice: "Game was successfully destroyed.", status: :see_other }
+      format.html { redirect_to games_path, notice: "Game was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
     end
   end
 
   private
     # Use callbacks to share common setup or constraints between actions.
-    def set_board
-      @board = Board.find(params.expect(:board_id))
-    end
-
     def set_game
       @game = Game.find(params.expect(:id))
     end

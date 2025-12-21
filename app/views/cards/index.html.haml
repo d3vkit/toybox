@@ -8,6 +8,6 @@
   - @cards.each do |card|
     = render card
     %p
-      = link_to "Show this card", [@board, card]
+      = link_to "Show this card", [@game, @board, card]
 
-= link_to "New card", new_board_card_path(@board)
+= link_to "New card", new_game_board_card_path(@game, @board)
