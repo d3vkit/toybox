@@ -12,22 +12,24 @@ require 'rails_helper'
 # of tools you can use to make these specs even more expressive, but we're
 # sticking to rails and rspec-rails APIs to keep things simple and stable.
 
-RSpec.describe "/games", type: :request do
+RSpec.describe "/boards/:board_id/games", type: :request do
+  let(:board) { Board.create!(name: "Test Board") }
+
   # This should return the minimal set of attributes required to create a valid
   # Game. As you add validations to Game, be sure to
   # adjust the attributes here as well.
   let(:valid_attributes) {
-    skip("Add a hash of attributes valid for your model")
+    { name: "Test Game #{rand(1000)}", description: "Test description", published: false }
   }
 
   let(:invalid_attributes) {
-    skip("Add a hash of attributes invalid for your model")
+    { name: "", description: "", published: false }
   }
 
   describe "GET /index" do
     it "renders a successful response" do
       Game.create! valid_attributes
-      get games_url
+      get board_games_url(board)
       expect(response).to be_successful
     end
   end
@@ -35,14 +37,14 @@ RSpec.describe "/games", type: :request do
   describe "GET /show" do
     it "renders a successful response" do
       game = Game.create! valid_attributes
-      get game_url(game)
+      get board_game_url(board, game)
       expect(response).to be_successful
     end
   end
 
   describe "GET /new" do
     it "renders a successful response" do
-      get new_game_url
+      get new_board_game_url(board)
       expect(response).to be_successful
     end
   end
@@ -50,7 +52,7 @@ RSpec.describe "/games", type: :request do
   describe "GET /edit" do
     it "renders a successful response" do
       game = Game.create! valid_attributes
-      get edit_game_url(game)
+      get edit_board_game_url(board, game)
       expect(response).to be_successful
     end
   end
@@ -59,25 +61,25 @@ RSpec.describe "/games", type: :request do
     context "with valid parameters" do
       it "creates a new Game" do
         expect {
-          post games_url, params: { game: valid_attributes }
+          post board_games_url(board), params: { game: valid_attributes }
         }.to change(Game, :count).by(1)
       end
 
       it "redirects to the created game" do
-        post games_url, params: { game: valid_attributes }
-        expect(response).to redirect_to(game_url(Game.last))
+        post board_games_url(board), params: { game: valid_attributes }
+        expect(response).to redirect_to(board_game_url(board, Game.last))
       end
     end
 
     context "with invalid parameters" do
       it "does not create a new Game" do
         expect {
-          post games_url, params: { game: invalid_attributes }
+          post board_games_url(board), params: { game: invalid_attributes }
         }.to change(Game, :count).by(0)
       end
 
       it "renders a response with 422 status (i.e. to display the 'new' template)" do
-        post games_url, params: { game: invalid_attributes }
+        post board_games_url(board), params: { game: invalid_attributes }
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
@@ -86,28 +88,29 @@ RSpec.describe "/games", type: :request do
   describe "PATCH /update" do
     context "with valid parameters" do
       let(:new_attributes) {
-        skip("Add a hash of attributes valid for your model")
+        { name: "Updated Game #{rand(1000)}", description: "Updated description" }
       }
 
       it "updates the requested game" do
         game = Game.create! valid_attributes
-        patch game_url(game), params: { game: new_attributes }
+        patch board_game_url(board, game), params: { game: new_attributes }
         game.reload
-        skip("Add assertions for updated state")
+        expect(game.name).to eq(new_attributes[:name])
+        expect(game.description).to eq(new_attributes[:description])
       end
 
       it "redirects to the game" do
         game = Game.create! valid_attributes
-        patch game_url(game), params: { game: new_attributes }
+        patch board_game_url(board, game), params: { game: new_attributes }
         game.reload
-        expect(response).to redirect_to(game_url(game))
+        expect(response).to redirect_to(board_game_url(board, game))
       end
     end
 
     context "with invalid parameters" do
       it "renders a response with 422 status (i.e. to display the 'edit' template)" do
         game = Game.create! valid_attributes
-        patch game_url(game), params: { game: invalid_attributes }
+        patch board_game_url(board, game), params: { game: invalid_attributes }
         expect(response).to have_http_status(:unprocessable_content)
       end
     end
@@ -117,14 +120,14 @@ RSpec.describe "/games", type: :request do
     it "destroys the requested game" do
       game = Game.create! valid_attributes
       expect {
-        delete game_url(game)
+        delete board_game_url(board, game)
       }.to change(Game, :count).by(-1)
     end
 
     it "redirects to the games list" do
       game = Game.create! valid_attributes
-      delete game_url(game)
-      expect(response).to redirect_to(games_url)
+      delete board_game_url(board, game)
+      expect(response).to redirect_to(board_games_url(board))
     end
   end
 end
