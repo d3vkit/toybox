@@ -5,7 +5,7 @@ Rails.application.routes.draw do
 
   resources :games do
     resources :boards do
-      resources :cards
+      resources :cards, except: [ :new, :edit ], defaults: { format: :json }
     end
   end
 
