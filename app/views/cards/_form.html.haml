@@ -1,4 +1,4 @@
-= form_with(model: card) do |form|
+= form_with(model: [@board, card]) do |form|
   - if card.errors.any?
     %div{style: "color: red"}
       %h2= "#{pluralize(card.errors.count, "error")} prohibited this card from being saved:"
@@ -6,10 +6,6 @@
       %ul
         - card.errors.each do |error|
           %li= error.full_message
-
-  %div
-    = form.label :board_id, style: "display: block"
-    = form.text_field :board_id
 
   %div
     = form.label :content, style: "display: block"

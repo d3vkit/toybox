@@ -1,10 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe "games/index", type: :view do
+  let(:board) { create(:board) }
   let(:game) { create(:game) }
   let(:game2) { create(:game) }
 
   before(:each) do
+    assign(:board, board)
     assign(:games, [ game, game2 ])
   end
 

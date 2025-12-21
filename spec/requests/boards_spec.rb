@@ -17,11 +17,11 @@ RSpec.describe "/boards", type: :request do
   # Board. As you add validations to Board, be sure to
   # adjust the attributes here as well.
   let(:valid_attributes) {
-    skip("Add a hash of attributes valid for your model")
+    { name: "Test Board #{rand(1000)}" }
   }
 
   let(:invalid_attributes) {
-    skip("Add a hash of attributes invalid for your model")
+    { name: "" }
   }
 
   describe "GET /index" do
@@ -86,14 +86,14 @@ RSpec.describe "/boards", type: :request do
   describe "PATCH /update" do
     context "with valid parameters" do
       let(:new_attributes) {
-        skip("Add a hash of attributes valid for your model")
+        { name: "Updated Board #{rand(1000)}" }
       }
 
       it "updates the requested board" do
         board = Board.create! valid_attributes
         patch board_url(board), params: { board: new_attributes }
         board.reload
-        skip("Add assertions for updated state")
+        expect(board.name).to eq(new_attributes[:name])
       end
 
       it "redirects to the board" do

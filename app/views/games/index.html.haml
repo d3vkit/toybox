@@ -8,6 +8,6 @@
   - @games.each do |game|
     = render game
     %p
-      = link_to "Show this game", game
+      = link_to "Show this game", [@board, game]
 
-= link_to "New game", new_game_path
+= link_to "New game", new_board_game_path(@board)

@@ -3,8 +3,8 @@
 = render @card
 
 %div
-  = link_to "Edit this card", edit_card_path(@card)
+  = link_to "Edit this card", edit_board_card_path(@board, @card)
   |
-  = link_to "Back to cards", cards_path
+  = link_to "Back to cards", board_cards_path(@board)
 
-  = button_to "Destroy this card", @card, method: :delete
+  = button_to "Destroy this card", [@board, @card], method: :delete
