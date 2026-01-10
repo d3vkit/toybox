@@ -63,7 +63,7 @@ group :development, :test do
   gem "shoulda-matchers", "~> 6.0"
   gem "factory_bot_rails"
   gem "faker"
-  gem "site_prism", "~> 5.0"
+  gem "site_prism", "~> 5.1"
 end
 
 group :development do
